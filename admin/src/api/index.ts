@@ -78,6 +78,9 @@ export const formApi = {
     api.get(`/forms/${id}/submissions?page=${page}${status ? `&status=${status}` : ''}`),
   updateSubmissionStatus: (submissionId: string, status: 'pending' | 'confirmed' | 'rejected') =>
     api.patch(`/forms/submissions/${submissionId}/status`, { status }),
+  // 以 Blob 取得 CSV，經 interceptor 自動帶入 JWT（不可用 <a href> 直接下載）
+  exportSubmissions: (id: string) =>
+    api.get<Blob>(`/forms/${id}/submissions/export`, { responseType: 'blob', timeout: 60000 }),
 };
 
 export const resourceCategoryApi = {

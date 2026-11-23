@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { formApi } from '../api';
+import { useFormCsvExport } from '../hooks/useFormCsvExport';
 
 interface FormField {
   key: string;
@@ -62,6 +63,7 @@ const emptyForm = () => ({
 });
 
 export default function FormManager() {
+  const { exportingId, exportCsv } = useFormCsvExport();
   const [forms, setForms] = useState<FormItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -245,14 +247,13 @@ export default function FormManager() {
                       >
                         編輯
                       </button>
-                      <a
-                        href={`/api/forms/${item._id}/submissions/export`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-green-600 hover:text-green-800 text-xs"
+                      <button
+                        onClick={() => exportCsv(item._id, item.title)}
+                        disabled={exportingId === item._id}
+                        className="text-green-600 hover:text-green-800 text-xs disabled:opacity-50"
                       >
-                        匯出
-                      </a>
+                        {exportingId === item._id ? '匯出中…' : '匯出'}
+                      </button>
                       <button
                         onClick={() => handleDelete(item._id, item.title)}
                         className="text-red-400 hover:text-red-600 text-xs"

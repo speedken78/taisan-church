@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { formApi } from '../api';
+import { useFormCsvExport } from '../hooks/useFormCsvExport';
 
 type SubmissionStatus = 'pending' | 'confirmed' | 'rejected';
 
@@ -61,6 +62,7 @@ const STATUS_BADGE: Record<SubmissionStatus, { label: string; className: string 
 };
 
 export default function FormReport() {
+  const { exportingId, exportCsv } = useFormCsvExport();
   const [forms, setForms] = useState<FormItem[]>([]);
   const [selectedId, setSelectedId] = useState<string>('');
   const [report, setReport] = useState<ReportData | null>(null);
@@ -235,14 +237,15 @@ export default function FormReport() {
           <div className="bg-white rounded-2xl shadow-sm overflow-hidden mb-4">
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
               <h3 className="text-sm font-semibold text-gray-700">報名明細</h3>
-              <a
-                href={`/api/forms/${selectedId}/submissions/export`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs text-green-600 hover:text-green-800 font-medium"
+              <button
+                onClick={() =>
+                  exportCsv(selectedId, forms.find((f) => f._id === selectedId)?.title ?? '表單')
+                }
+                disabled={exportingId === selectedId}
+                className="text-xs text-green-600 hover:text-green-800 font-medium disabled:opacity-50"
               >
-                匯出 CSV
-              </a>
+                {exportingId === selectedId ? '匯出中…' : '匯出 CSV'}
+              </button>
             </div>
 
             {/* 狀態篩選 Tab */}
