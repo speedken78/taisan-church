@@ -3,7 +3,9 @@ import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 import fs from 'fs';
 
-const uploadDir = path.join(__dirname, '..', '..', '..', 'uploads');
+// 上傳根目錄：以程序工作目錄為基準（Docker 內為 /app，本機 npm run dev 為 backend/）
+// 不可用 __dirname，因為 tsc 編譯後會多一層 dist/src，導致路徑錯位
+export const uploadDir = path.resolve(process.cwd(), process.env.UPLOAD_DIR || 'uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
@@ -35,7 +37,7 @@ export const upload = multer({
 
 // --- 文件上傳（資源中心用）---
 
-const filesDir = path.join(uploadDir, 'files');
+export const filesDir = path.join(uploadDir, 'files');
 if (!fs.existsSync(filesDir)) {
   fs.mkdirSync(filesDir, { recursive: true });
 }

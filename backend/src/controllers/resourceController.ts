@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import path from 'path';
 import fs from 'fs';
 import Resource from '../models/Resource';
+import { filesDir } from '../middleware/upload';
 
 // 公開：取得已發布的資源列表（可依分類篩選）
 export const getPublishedResources = async (req: Request, res: Response): Promise<void> => {
@@ -23,10 +24,8 @@ export const downloadResource = async (req: Request, res: Response): Promise<voi
     return;
   }
 
-  // 取出儲存的相對路徑，轉換為磁碟絕對路徑
-  // fileUrl 格式：/uploads/files/<uuid.ext>
-  const relativePath = resource.fileUrl.replace(/^\//, '');
-  const filePath = path.join(__dirname, '..', '..', relativePath);
+  // fileUrl 格式：/uploads/files/<uuid.ext>，只取檔名對應到磁碟上的 filesDir
+  const filePath = path.join(filesDir, path.basename(resource.fileUrl));
 
   if (!fs.existsSync(filePath)) {
     res.status(404).json({ message: '檔案不存在' });
@@ -107,8 +106,7 @@ export const deleteResource = async (req: Request, res: Response): Promise<void>
   }
 
   // 刪除磁碟檔案
-  const relativePath = resource.fileUrl.replace(/^\//, '');
-  const filePath = path.join(__dirname, '..', '..', relativePath);
+  const filePath = path.join(filesDir, path.basename(resource.fileUrl));
   if (fs.existsSync(filePath)) {
     fs.unlinkSync(filePath);
   }
